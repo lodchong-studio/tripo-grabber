@@ -245,3 +245,73 @@ footer {
   padding: 3px 7px;
   color: var(--muted);
 }
+
+.watcher-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+.watcher-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.watcher-info span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #525c6e;
+  flex: none;
+}
+
+.wdot.on {
+  background: var(--ok);
+  box-shadow: 0 0 7px rgba(47, 191, 113, .75);
+}
+
+.wdot.warn {
+  background: var(--warn);
+}
+
+#watcherToggle {
+  flex: none;
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+
+#watcherToggle.start {
+  background: rgba(47, 107, 255, .18);
+  border-color: rgba(47, 107, 255, .5);
+  color: #cfe0ff;
+}
+
+#watcherToggle.start:hover {
+  background: rgba(47, 107, 255, .3);
+}
+
+#watcherToggle.stop {
+  background: rgba(47, 191, 113, .14);
+  border-color: rgba(47, 191, 113, .45);
+  color: #9ff0c1;
+}
+
+#watcherToggle.stop:hover {
+  background: rgba(255, 107, 107, .18);
+  border-color: rgba(255, 107, 107, .5);
+  color: #ffb4b4;
+}

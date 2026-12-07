@@ -7,9 +7,10 @@ downloads/
 _test/
 blender_addons/_test_im.py
 
-# Runtime logs & PID files
+# Runtime logs, PID & machine-specific native host manifest
 tools/watch.log
 tools/watch.pid
+tools/native-host.json
 
 # Third-party portable binaries (download separately — see README)
 tools/instant-meshes/

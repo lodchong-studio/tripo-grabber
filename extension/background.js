@@ -333,6 +333,31 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   chrome.storage.session.remove('tab:' + tabId).catch(() => {});
 });
 
+const NATIVE_HOST = 'com.tripo_grabber.watcher';
+
+function callNativeHost(cmd) {
+  return new Promise((resolve) => {
+    if (!chrome.runtime || !chrome.runtime.sendNativeMessage) {
+      resolve({ ok: false, notInstalled: true, error: 'nativeMessaging ไม่พร้อมใช้งาน' });
+      return;
+    }
+    try {
+      chrome.runtime.sendNativeMessage(NATIVE_HOST, { cmd }, (res) => {
+        const err = chrome.runtime.lastError;
+        if (err) {
+          const msg = err.message || String(err);
+          const notInstalled = /not found|forbidden|exited|access/i.test(msg);
+          resolve({ ok: false, notInstalled, error: msg });
+        } else {
+          resolve(res || { ok: false, error: 'empty-response' });
+        }
+      });
+    } catch (e) {
+      resolve({ ok: false, notInstalled: true, error: String(e) });
+    }
+  });
+}
+
 /* ---------- messages ---------- */
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -418,6 +443,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case 'open-folder': {
           chrome.downloads.showDefaultFolder();
           sendResponse({ ok: true });
+          break;
+        }
+        case 'watcher-status': {
+          sendResponse(await callNativeHost('status'));
+          break;
+        }
+        case 'watcher-start': {
+          sendResponse(await callNativeHost('start'));
+          break;
+        }
+        case 'watcher-stop': {
+          sendResponse(await callNativeHost('stop'));
           break;
         }
         case 'rescan': {

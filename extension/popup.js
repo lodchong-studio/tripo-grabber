@@ -7,6 +7,7 @@ let tabId = null;
 let items = [];
 let showAux = false;
 let supported = true;
+let watcherState = { running: false, notInstalled: false };
 
 const MODEL_KINDS = new Set(['GLB', 'GLTF', 'FBX', 'OBJ', 'USDZ', 'STL', 'PLY', '3MF', 'DAE', 'X3D', 'WRL', 'VRM', 'DRC', 'BLOB', 'MODEL']);
 
@@ -223,6 +224,53 @@ async function refresh() {
   } catch {}
 }
 
+function renderWatcher() {
+  const dot = $('watcherDot');
+  const txt = $('watcherText');
+  const btn = $('watcherToggle');
+  if (!dot || !txt || !btn) return;
+
+  dot.className = 'wdot';
+  btn.className = 'ghost';
+  btn.disabled = false;
+
+  if (watcherState.notInstalled) {
+    dot.classList.add('warn');
+    txt.textContent = 'Watcher: ยังไม่ติดตั้ง (รัน install-native-host.bat)';
+    btn.textContent = 'คัดลอก ID';
+    btn.title = 'คัดลอก Extension ID เพื่อใช้กับ install-native-host.bat';
+    return;
+  }
+
+  if (watcherState.running) {
+    dot.classList.add('on');
+    txt.textContent = 'Watcher: ทำงานเบื้องหลังอยู่';
+    btn.textContent = 'หยุด Watcher';
+    btn.classList.add('stop');
+    btn.title = 'หยุดตัวแปลง GLB/texture เบื้องหลัง';
+  } else {
+    txt.textContent = 'Watcher: ปิดอยู่';
+    btn.textContent = 'เปิด Watcher';
+    btn.classList.add('start');
+    btn.title = 'เปิด watch-fixed แบบซ่อนหน้าต่างให้ทำงานเบื้องหลัง';
+  }
+}
+
+async function refreshWatcher() {
+  if (!hasChrome) return;
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'watcher-status' });
+    if (res && res.ok) {
+      watcherState = { running: !!res.running, notInstalled: false };
+    } else {
+      watcherState = { running: false, notInstalled: !!(res && res.notInstalled) };
+    }
+  } catch {
+    watcherState = { running: false, notInstalled: true };
+  }
+  renderWatcher();
+}
+
 async function init() {
   if (!hasChrome) {
     // เปิดไฟล์ตรง ๆ (โหมดดูตัวอย่าง UI)
@@ -238,6 +286,7 @@ async function init() {
   }
 
   await refresh();
+  refreshWatcher();
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (!msg) return;
@@ -249,6 +298,44 @@ async function init() {
     }
   });
 }
+
+$('watcherToggle').addEventListener('click', async () => {
+  if (!hasChrome) return;
+  const btn = $('watcherToggle');
+
+  if (watcherState.notInstalled) {
+    const id = chrome.runtime.id || '';
+    try {
+      await navigator.clipboard.writeText(id);
+      setStatus('คัดลอก ID แล้ว (' + id + ') — รัน install-native-host.bat ครั้งเดียว', false);
+    } catch {
+      setStatus('รัน install-native-host.bat ในโฟลเดอร์โปรเจกต์ (ID: ' + id + ')', true);
+    }
+    return;
+  }
+
+  btn.disabled = true;
+  const action = watcherState.running ? 'watcher-stop' : 'watcher-start';
+  btn.textContent = watcherState.running ? 'กำลังหยุด…' : 'กำลังเปิด…';
+  try {
+    const res = await chrome.runtime.sendMessage({ type: action });
+    if (res && res.ok) {
+      watcherState = { running: !!res.running, notInstalled: false };
+      setStatus(
+        res.running
+          ? 'เปิด Watcher เบื้องหลังแล้ว (ซ่อนหน้าต่างอัตโนมัติ)'
+          : 'หยุด Watcher แล้ว',
+        false
+      );
+    } else {
+      watcherState = { running: false, notInstalled: !!(res && res.notInstalled) };
+      setStatus('ไม่สำเร็จ: ' + ((res && res.error) || 'unknown'), true);
+    }
+  } catch (e) {
+    setStatus('ไม่สำเร็จ: ' + e, true);
+  }
+  renderWatcher();
+});
 
 $('showAux').addEventListener('change', (e) => {
   showAux = e.target.checked;

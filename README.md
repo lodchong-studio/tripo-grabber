@@ -37,7 +37,13 @@ npm install
 
 > **หมายเหตุ:** ห้ามย้ายหรือลบโฟลเดอร์โปรเจกต์หลังจาก Load unpacked แล้ว หากย้ายโฟลเดอร์จะต้อง Load unpacked ใหม่อีกครั้ง
 
-### 3. (แนะนำ) ตั้งโฟลเดอร์ดาวน์โหลดสำหรับโหมดอัตโนมัติ (Watcher)
+### 3. เปิดใช้ปุ่ม "เปิด Watcher" ในส่วนขยาย (ทำครั้งเดียว)
+เพื่อให้สามารถกดปุ่ม **เปิด Watcher** จากในหน้าต่างส่วนขยายได้เลย (เปิด `watch-fixed` แบบซ่อนหน้าต่างให้ทำงานเบื้องหลัง ไม่ต้องคอยดับเบิลคลิก `.bat` เองทุกครั้ง):
+1. ดับเบิลคลิก **`install-native-host.bat`** ในโฟลเดอร์โปรเจกต์ (สคริปต์จะค้นหา Extension ID ของ Tripo Grabber ใน Chrome / Edge ให้อัตโนมัติ)
+2. กลับไปที่ `chrome://extensions` แล้วกดปุ่ม **Reload** (ไอคอนลูกศรหมุน) ที่การ์ด Tripo Grabber 1 ครั้ง
+3. คลิกเปิดไอคอนส่วนขยาย → กดปุ่ม **เปิด Watcher** ด้านบนได้เลย (ไฟสถานะจะเปลี่ยนเป็นสีเขียว `Watcher: ทำงานเบื้องหลังอยู่` และสามารถกด **หยุด Watcher** ได้ทุกเมื่อ)
+
+### 4. ตั้งโฟลเดอร์ดาวน์โหลดสำหรับโหมดอัตโนมัติ (Watcher)
 หากต้องการใช้ `watch-fixed.bat` เพื่อให้แปลงไฟล์อัตโนมัติทันทีที่โหลดเสร็จ:
 1. ไปที่ `chrome://settings/downloads`
 2. เปลี่ยน **Location** เป็นโฟลเดอร์ `downloads` ภายในโปรเจกต์นี้ (เช่น `<path-to-repo>\downloads`)
@@ -82,9 +88,9 @@ Extension EXT_meshopt_compression is not available on this addon version
 node tools/fix-glb.mjs "path/to/model.glb"
 ```
 
-### วิธีที่ 2: แปลงอัตโนมัติทุกไฟล์ (Watcher)
-- ดับเบิลคลิก **`watch-fixed.bat`** ทิ้งไว้ขณะที่ใช้งาน
-- หรือรัน **`enable-autostart.bat`** เพื่อให้เริ่มทำงานแบบซ่อนหน้าต่างทุกครั้งที่เปิดเครื่อง (หยุดด้วย `stop-watcher.bat` หรือยกเลิกด้วย `disable-autostart.bat`)
+### วิธีที่ 2: แปลงอัตโนมัติทุกไฟล์ (Watcher เบื้องหลัง)
+- **ผ่านปุ่มในส่วนขยาย (แนะนำ):** กดปุ่ม **เปิด Watcher** ที่แถบด้านบนของ popup → ระบบจะเปิด watcher แบบซ่อนหน้าต่างให้ทำงานเบื้องหลังทันที (ต้องรัน `install-native-host.bat` ครั้งแรกก่อน)
+- **หรือเปิดด้วยตัวเอง:** ดับเบิลคลิก **`watch-fixed.bat`** ทิ้งไว้ หรือรัน **`enable-autostart.bat`** เพื่อให้เริ่มทำงานแบบซ่อนหน้าต่างทุกครั้งที่เปิดเครื่อง (หยุดด้วย `stop-watcher.bat` หรือยกเลิกด้วย `disable-autostart.bat`)
 
 เมื่อมีไฟล์ `.glb` แบบ `meshopt` โหลดเข้ามาใหม่ในโฟลเดอร์ `downloads\`:
 ```text
@@ -155,11 +161,15 @@ tripo-grabber/
 │  ├─ hook.js               hook fetch/XHR/blob + ตรวจหัวไฟล์ GLB
 │  ├─ bridge.js             ตัวกลางระหว่าง hook กับ service worker
 │  └─ popup.html/.css/.js   หน้าต่าง UI รายการไฟล์
-├─ tools/                   สคริปต์ Node.js และ Python
+├─ tools/                   สคริปต์ Node.js, PowerShell และ Python
 │  ├─ fix-glb.mjs           คลาย meshopt + draco → GLB มาตรฐาน
 │  ├─ watch-glb.mjs         เฝ้าโฟลเดอร์และแปลงไฟล์อัตโนมัติ
+│  ├─ native-host.mjs/.bat  Native Messaging Host ให้ส่วนขยายสั่งเปิด/ปิด watcher เบื้องหลัง
+│  ├─ install-native-host.ps1 สคริปต์ลงทะเบียน Native Host อัตโนมัติ
 │  ├─ inspect-glb.js        ตรวจสอบโครงสร้าง GLB (tris, UV, textures, extensions)
 │  └─ blender-import-test.py ทดสอบ import ด้วย Blender แบบ headless
+├─ install-native-host.bat  ติดตั้งตัวเชื่อมปุ่ม "เปิด Watcher" ใน Chrome/Edge (รันครั้งเดียว)
+├─ uninstall-native-host.bat ถอนการติดตั้ง Native Host
 ├─ fetchr/                  โปรแกรม Rust (GUI + CLI) สำหรับโหลดและคลาย GLB ในคลิกเดียว
 ├─ blender_addons/          Add-on ลดโพลิกอนใน Blender (Instant Meshes + Quadriflow)
 ├─ fix-glb.bat              ลากไฟล์ .glb มาวางเพื่อคลายไฟล์
