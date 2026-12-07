@@ -23,7 +23,7 @@
 
 ### 1. ดาวน์โหลดโปรเจกต์
 ```bash
-git clone https://github.com/<your-username>/tripo-grabber.git
+git clone https://github.com/lodchong-studio/tripo-grabber.git
 cd tripo-grabber
 npm install
 ```
