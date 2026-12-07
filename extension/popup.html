@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tripo Grabber</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Tripo Grabber</h1>
+      <span id="count" class="count">0</span>
+    </div>
+    <div class="actions">
+      <button id="rescan" class="ghost" title="สแกนไฟล์ที่หน้าเว็บโหลดไปแล้ว">สแกน</button>
+      <button id="clear" class="ghost" title="ล้างรายการของแท็บนี้">ล้าง</button>
+      <button id="clearAll" class="ghost" title="ล้างรายการทุกแท็บ">ล้างหมด</button>
+    </div>
+  </header>
+
+  <p id="hint" class="hint">เปิดโมเดลให้แสดงใน viewer ของ <b>Tripo Studio</b> หรือ <b>Hyper3D Rodin</b> ไฟล์จะขึ้นที่นี่</p>
+
+  <label class="toggle">
+    <input type="checkbox" id="showAux">
+    <span>แสดงไฟล์ประกอบ (.bin / texture / ฉาก)</span>
+  </label>
+
+  <ul id="list" class="list"></ul>
+
+  <footer>
+    <button id="downloadAll" class="primary">ดาวน์โหลดโมเดลทั้งหมด</button>
+    <button id="openFolder" class="ghost" title="เปิดโฟลเดอร์ดาวน์โหลด">โฟลเดอร์</button>
+  </footer>
+  <span id="status" class="status"></span>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[package]
+name = "fetchr"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+arboard = { version = "3.7.0", default-features = false }
+eframe = "0.37.0"
+meshopt = "0.7.0"
+serde_json = "1.0.154"
+ureq = "3.5.2"
+
+[[bin]]
+name = "fetchr"
+path = "src/main.rs"
+
+[[bin]]
+name = "fetchr-cli"
+path = "src/bin/cli.rs"
+
+[profile.release]
+opt-level = 3
+strip = true

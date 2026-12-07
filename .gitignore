@@ -1,0 +1,24 @@
+# Dependencies & build artifacts
+node_modules/
+fetchr/target/
+
+# Downloaded models & test files
+downloads/
+_test/
+blender_addons/_test_im.py
+
+# Runtime logs & PID files
+tools/watch.log
+tools/watch.pid
+
+# Third-party portable binaries (download separately — see README)
+tools/instant-meshes/
+tools/meshlab/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Tripo Grabber",
+  "version": "1.0.0",
+  "description": "ดักจับและดาวน์โหลดไฟล์โมเดล 3D (GLB/GLTF/FBX/OBJ/USDZ) จาก Tripo Studio โดยไม่ต้องใช้ API key",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "downloads",
+    "storage",
+    "webRequest",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.tripo3d.ai/*",
+        "https://*.tripo3d.com/*",
+        "https://*.hyper3d.ai/*",
+        "https://*.hyper3d.com/*"
+      ],
+      "js": ["hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.tripo3d.ai/*",
+        "https://*.tripo3d.com/*",
+        "https://*.hyper3d.ai/*",
+        "https://*.hyper3d.com/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tripo Grabber"
+  }
+}

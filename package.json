@@ -1,0 +1,19 @@
+{
+  "name": "tripo-grabber",
+  "version": "1.0.0",
+  "description": "ส่วนขยาย Chrome/Edge สำหรับดักจับและดาวน์โหลดไฟล์โมเดล 3D ที่ **Tripo Studio** และ **Hyper3D Rodin** โหลดลงเบราว์เซอร์ ใช้ได้โดยไม่ต้องมี API key — ทำงานในเครื่องคุณ 100% ไม่มีการส่งข้อมูลออกไปที่ไหน",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "draco3d": "^1.5.9",
+    "meshoptimizer": "^1.3.0"
+  }
+}
