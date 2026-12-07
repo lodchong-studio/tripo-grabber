@@ -7,7 +7,7 @@ let tabId = null;
 let items = [];
 let showAux = false;
 let supported = true;
-let watcherState = { running: false, notInstalled: false };
+let watcherState = { running: false, notInstalled: false, needReload: false };
 
 const MODEL_KINDS = new Set(['GLB', 'GLTF', 'FBX', 'OBJ', 'USDZ', 'STL', 'PLY', '3MF', 'DAE', 'X3D', 'WRL', 'VRM', 'DRC', 'BLOB', 'MODEL']);
 
@@ -234,6 +234,15 @@ function renderWatcher() {
   btn.className = 'ghost';
   btn.disabled = false;
 
+  if (watcherState.needReload) {
+    dot.classList.add('warn');
+    txt.textContent = 'Watcher: ต้อง Reload ส่วนขยายก่อน';
+    btn.textContent = 'Reload';
+    btn.classList.add('start');
+    btn.title = 'รีโหลดส่วนขยายเพื่อรับไฟล์เวอร์ชันใหม่';
+    return;
+  }
+
   if (watcherState.notInstalled) {
     dot.classList.add('warn');
     txt.textContent = 'Watcher: ยังไม่ติดตั้ง (รัน install-native-host.bat)';
@@ -261,12 +270,14 @@ async function refreshWatcher() {
   try {
     const res = await chrome.runtime.sendMessage({ type: 'watcher-status' });
     if (res && res.ok) {
-      watcherState = { running: !!res.running, notInstalled: false };
+      watcherState = { running: !!res.running, notInstalled: false, needReload: false };
+    } else if (res && res.error === 'unknown-message') {
+      watcherState = { running: false, notInstalled: false, needReload: true };
     } else {
-      watcherState = { running: false, notInstalled: !!(res && res.notInstalled) };
+      watcherState = { running: false, notInstalled: !!(res && res.notInstalled), needReload: false };
     }
   } catch {
-    watcherState = { running: false, notInstalled: true };
+    watcherState = { running: false, notInstalled: true, needReload: false };
   }
   renderWatcher();
 }
@@ -302,6 +313,11 @@ async function init() {
 $('watcherToggle').addEventListener('click', async () => {
   if (!hasChrome) return;
   const btn = $('watcherToggle');
+
+  if (watcherState.needReload) {
+    chrome.runtime.reload();
+    return;
+  }
 
   if (watcherState.notInstalled) {
     const id = chrome.runtime.id || '';
